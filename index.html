@@ -195,7 +195,12 @@
         </div>
 
         <!-- Form Element -->
-        <form id="rojgar-form" novalidate class="mt-5 space-y-4">
+        <form id="rojgar-form" name="rojgar-panjikaran" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate class="mt-5 space-y-4">
+          <input type="hidden" name="form-name" value="rojgar-panjikaran" />
+          <input type="hidden" name="jobs" id="jobs-input" value="" />
+          <p class="hidden" aria-hidden="true">
+            <label>Ise khali chhodein: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+          </p>
           <!-- Poora Naam -->
           <div>
             <label for="full-name" class="block text-sm font-bold text-slate-800 mb-1.5">
@@ -728,12 +733,35 @@
         return div.innerHTML;
       }
 
-      form.addEventListener('submit', (e) => {
+      const submitBtn = document.getElementById('submit-cta-btn');
+      const jobsInput = document.getElementById('jobs-input');
+
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!validateForm()) return;
 
         const selectedJobs = getSelectedJobs();
         const jobsText = selectedJobs.length > 0 ? selectedJobs.join(', ') : 'Nahi chuna gaya (Optional)';
+        jobsInput.value = jobsText;
+
+        // Send the registration to Netlify Forms
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-70', 'cursor-wait');
+        try {
+          const response = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(new FormData(form)).toString(),
+          });
+          if (!response.ok) throw new Error('Submission failed: ' + response.status);
+        } catch (err) {
+          console.error(err);
+          alert('Maaf kijiye, form submit nahi ho paya. Kripya dobara koshish karein.');
+          return;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-70', 'cursor-wait');
+        }
 
         const data = {
           name: fields.fullName.input.value.trim(),
